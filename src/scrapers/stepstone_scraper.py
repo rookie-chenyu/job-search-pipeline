@@ -30,6 +30,8 @@ from urllib.parse import quote_plus, urljoin, urlparse
 
 from patchright.sync_api import sync_playwright
 
+from src.db import connect
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -57,25 +59,6 @@ USER_AGENTS = [
 
 STEPSTONE_BASE = "https://www.stepstone.de"
 GOOGLE_JOBS_BASE = "https://www.google.com/search"
-
-DB_SCHEMA = """
-CREATE TABLE IF NOT EXISTS jobs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    company TEXT NOT NULL,
-    location TEXT,
-    url TEXT,
-    source TEXT,
-    search_query TEXT,
-    score INTEGER DEFAULT 0,
-    status TEXT DEFAULT 'new',
-    cv_path TEXT,
-    cover_letter_path TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(title, company)
-);
-"""
 
 # ---------------------------------------------------------------------------
 # Helper functions
@@ -534,11 +517,9 @@ def scrape_google_jobs(
 
 def init_db(db_path: str) -> sqlite3.Connection:
     """Initialize SQLite database and return connection."""
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path)
+    conn = connect(db_path)
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
-    conn.executescript(DB_SCHEMA)
     return conn
 
 

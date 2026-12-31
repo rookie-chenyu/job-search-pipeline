@@ -18,6 +18,8 @@ import re
 import sqlite3
 import sys
 
+from src.db import connect
+
 DB_PATH = os.getenv("DB_PATH", "./data/jobs.db")
 
 # ============================================================
@@ -300,7 +302,7 @@ def main():
                         help="Path to SQLite database")
     args = parser.parse_args()
 
-    conn = sqlite3.connect(args.db)
+    conn = connect(args.db)
     conn.row_factory = sqlite3.Row
 
     rows = conn.execute(

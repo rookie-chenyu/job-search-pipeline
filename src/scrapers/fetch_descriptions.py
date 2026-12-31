@@ -20,6 +20,8 @@ import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
+from src.db import connect
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -91,7 +93,7 @@ def main():
     parser.add_argument("--delay", type=float, default=2.0, help="Delay between HTTP requests")
     args = parser.parse_args()
 
-    conn = sqlite3.connect(args.db)
+    conn = connect(args.db)
     conn.row_factory = sqlite3.Row
 
     # Phase 1: Cross-reference with JobSpy

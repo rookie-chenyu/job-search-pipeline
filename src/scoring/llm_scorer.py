@@ -24,6 +24,8 @@ from datetime import datetime
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+from src.db import connect
+
 DB_PATH = os.getenv("DB_PATH", "./data/jobs.db")
 JOBSPY_DB_PATH = os.getenv("JOBSPY_DB_PATH", "./data/jobspy.db")
 ENV_PATH = os.getenv("ENV_FILE", "./.env")
@@ -41,7 +43,7 @@ def load_candidate_profile(path=None):
     """Load candidate profile from config file."""
     profile_path = path or PROFILE_PATH
     if os.path.exists(profile_path):
-        with open(profile_path) as f:
+        with open(profile_path, encoding="utf-8") as f:
             return f.read().strip()
     log.warning("No candidate profile found at %s. Using empty profile.", profile_path)
     return (
@@ -127,7 +129,7 @@ def load_api_key():
 
     # Fall back to .env file
     if os.path.exists(ENV_PATH):
-        with open(ENV_PATH, "r") as f:
+        with open(ENV_PATH, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line.startswith("ANTHROPIC_API_KEY="):
@@ -384,7 +386,7 @@ def main():
     candidate_profile = load_candidate_profile(args.profile)
     log.info("Candidate profile loaded (%d chars)", len(candidate_profile))
 
-    conn = sqlite3.connect(args.db)
+    conn = connect(args.db)
     conn.row_factory = sqlite3.Row
 
     # Step 1: Migrate DB

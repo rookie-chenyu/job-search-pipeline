@@ -180,7 +180,7 @@ def main():
     args = parser.parse_args()
 
     if args.body_file and os.path.exists(args.body_file):
-        with open(args.body_file) as f:
+        with open(args.body_file, encoding="utf-8") as f:
             paragraphs = f.read().split("||")
     elif args.body:
         paragraphs = args.body.split("||")

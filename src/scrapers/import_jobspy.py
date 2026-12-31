@@ -15,6 +15,8 @@ import logging
 import os
 import sqlite3
 
+from src.db import connect
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -38,26 +40,7 @@ def main():
 
     source = sqlite3.connect(args.source)
     source.row_factory = sqlite3.Row
-    target = sqlite3.connect(args.target)
-
-    target.execute("""
-        CREATE TABLE IF NOT EXISTS jobs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            company TEXT NOT NULL,
-            location TEXT,
-            url TEXT,
-            career_url TEXT,
-            source TEXT,
-            description TEXT,
-            search_query TEXT,
-            score INTEGER DEFAULT 0,
-            status TEXT DEFAULT 'new',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(title, company)
-        )
-    """)
+    target = connect(args.target)
 
     rows = source.execute("""
         SELECT title, company_name, location, job_url, job_url_direct,

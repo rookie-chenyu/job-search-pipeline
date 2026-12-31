@@ -27,6 +27,8 @@ from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
+from src.db import connect
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -77,7 +79,7 @@ CV_VARIANTS = {
 def load_env():
     """Load environment variables from .env file."""
     if os.path.exists(ENV_FILE):
-        with open(ENV_FILE) as f:
+        with open(ENV_FILE, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
@@ -189,7 +191,7 @@ def main():
 
     load_env()
 
-    conn = sqlite3.connect(args.db)
+    conn = connect(args.db)
     conn.row_factory = sqlite3.Row
 
     # Select top jobs not yet processed

@@ -26,6 +26,8 @@ from typing import Optional
 
 import requests
 
+from src.db import connect
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -219,7 +221,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Print results without saving")
     args = parser.parse_args()
 
-    conn = sqlite3.connect(args.db)
+    conn = connect(args.db)
     conn.row_factory = sqlite3.Row
 
     total = 0

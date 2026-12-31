@@ -19,6 +19,8 @@ import sys
 
 import yaml
 
+from src.db import connect
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger("score_jobs")
 
@@ -27,7 +29,7 @@ CONFIG_PATH = os.getenv("CONFIG_PATH", "./config/example.yaml")
 
 
 def load_config(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
@@ -59,7 +61,7 @@ def main():
     keywords = scoring.get("keywords", {})
     threshold = scoring.get("threshold", 20)
 
-    conn = sqlite3.connect(args.db)
+    conn = connect(args.db)
     conn.row_factory = sqlite3.Row
 
     if args.rescore:

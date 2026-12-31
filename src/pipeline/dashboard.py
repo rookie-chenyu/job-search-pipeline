@@ -22,6 +22,8 @@ from datetime import datetime
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
+from src.db import connect
+
 DB_PATH = os.getenv("DB_PATH", "./data/jobs.db")
 
 logging.basicConfig(
@@ -34,7 +36,7 @@ log = logging.getLogger("dashboard")
 
 def get_db(db_path):
     """Get database connection with WAL mode."""
-    conn = sqlite3.connect(db_path, timeout=30)
+    conn = connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=30000")
