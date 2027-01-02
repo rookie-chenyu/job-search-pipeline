@@ -30,6 +30,7 @@ from urllib.parse import quote_plus, urljoin, urlparse
 
 from patchright.sync_api import sync_playwright
 
+from src.config import load_config
 from src.db import connect
 
 logging.basicConfig(
@@ -661,14 +662,14 @@ Examples:
     )
     parser.add_argument(
         "--location",
-        default="",
-        help="Location filter for StepStone (e.g. 'Hannover')",
+        default=None,
+        help="Location for StepStone, e.g. 'Hannover' (default: locations in settings)",
     )
     parser.add_argument(
         "--radius",
         type=int,
-        default=0,
-        help="Search radius in km for StepStone",
+        default=None,
+        help="Search radius in km for StepStone (default: radius_km in settings)",
     )
     parser.add_argument(
         "--max-pages",
@@ -734,15 +735,12 @@ Examples:
             log.error("Queries file not found: %s", args.queries_file)
             sys.exit(1)
 
+    settings = load_config()["search"]
     if not queries:
-        queries = [
-            "Data Analyst",
-            "Business Analyst",
-            "AI Specialist",
-            "Product Manager",
-            "Projektmanager IT",
-        ]
-        log.info("No queries specified, using defaults: %s", queries)
+        queries = settings["job_titles"]
+        log.info("Using job titles from settings: %s", queries)
+    locations = [args.location] if args.location is not None else settings.get("locations") or [""]
+    radius = args.radius if args.radius is not None else settings["radius_km"]
 
     # Initialize DB
     conn = init_db(args.db)
@@ -755,14 +753,14 @@ Examples:
 
         try:
             if args.source in ("stepstone", "both"):
-                stepstone_jobs = scrape_stepstone(
-                    context,
-                    queries,
-                    location=args.location,
-                    max_pages=args.max_pages,
-                    radius=args.radius,
-                )
-                all_jobs.extend(stepstone_jobs)
+                for location in locations:
+                    all_jobs.extend(scrape_stepstone(
+                        context,
+                        queries,
+                        location=location,
+                        max_pages=args.max_pages,
+                        radius=radius,
+                    ))
 
             if args.source in ("google", "both"):
                 google_jobs = scrape_google_jobs(

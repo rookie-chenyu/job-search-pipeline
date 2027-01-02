@@ -77,7 +77,7 @@ nano .env  # Fill in your API keys
 
 # Customize search config
 cp config/example.yaml config/settings.yaml
-nano config/settings.yaml  # Add your search queries
+nano config/settings.yaml  # Add your job titles and locations
 
 # Create candidate profile
 cp config/candidate_profile.example.md config/candidate_profile.md
@@ -108,7 +108,7 @@ python -m src.scrapers.stepstone_scraper \
   --db ./data/jobs.db
 
 # Score results
-python -m src.scoring.score_jobs --db ./data/jobs.db --config config/settings.yaml
+python -m src.scoring.score_jobs --db ./data/jobs.db
 
 # Filter
 python -m src.scoring.apply_filter --db ./data/jobs.db
@@ -132,33 +132,32 @@ See [docs/deployment.md](docs/deployment.md) for the full guide.
 
 ## Configuration
 
-### Search Queries (`config/settings.yaml`)
+### Your settings (`config/settings.yaml`)
 
-The config file organizes queries into categories:
+One file controls what to search for, what to hide and how to rank. Copy it from
+`config/example.yaml`. Git ignores your copy, so it stays private.
 
 ```yaml
-queries:
-  ai_roles:
-    - "AI Trainer"
-    - "Prompt Engineer"
-    - "AI Operations"
-  automation:
-    - "Automation Specialist"
-    - "RPA Analyst"
-  # ... 15 categories, ~160 queries total
+search:
+  job_titles:
+    - "Data Analyst"
+  locations:
+    - "Berlin"
+filters:
+  allow_internships: false
+scoring:
+  rules:
+    fully_remote:
+      points: 180
+      words:
+        - "fully remote"
 ```
 
-### Scoring Weights
+After changing scoring rules, re-score the jobs you already have and filter again:
 
-Positive weights boost relevant jobs, negative weights penalize poor fits:
-
-```yaml
-scoring:
-  weights:
-    fully_remote: 180        # Highest boost
-    ai_llm_operations: 65
-    office_required: -400    # Strong penalty
-    pure_sales: -400
+```bash
+python -m src.scoring.score_jobs --rescore
+python -m src.scoring.apply_filter
 ```
 
 See [docs/scoring.md](docs/scoring.md) for the full scoring explanation.
@@ -209,7 +208,8 @@ job-search-pipeline/
 │       ├── batch_pipeline.py      # Top N → CV+CL → ZIP → Telegram
 │       └── dashboard.py          # Web UI for job review
 ├── config/
-│   ├── example.yaml              # Search queries + scoring weights
+│   ├── example.yaml              # Template for your settings.yaml
+│   ├── jobspy.example.yaml       # Indeed/LinkedIn settings (not used yet)
 │   ├── candidate_profile.example.md
 │   └── scoring_weights.example.yaml
 ├── scripts/

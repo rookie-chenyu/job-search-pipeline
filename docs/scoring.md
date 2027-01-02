@@ -6,29 +6,17 @@ The pipeline uses a two-stage scoring system to evaluate job relevance.
 
 **Script:** `src/scoring/score_jobs.py`
 
-Fast, rule-based scoring using configurable keyword categories and weights defined in `config/settings.yaml`.
+Fast, rule-based scoring. The rules are in the `scoring` section of `config/settings.yaml`.
 
 ### How It Works
 
-1. For each job, combine title + description into a single text
-2. Check each keyword category against the text
-3. If a keyword matches, add the category's weight to the score
-4. Each category is counted only once (prevents double-counting)
+1. For each job, combine title, location and description into a single text
+2. Check the words of each rule against the text
+3. If any word matches, add the rule's points to the score
+4. Each rule counts only once
 
-### Scoring Categories
-
-| Category | Weight | Example Keywords |
-|----------|:---:|-----------------|
-| `fully_remote` | +180 | "100% remote", "fully remote", "komplett remote" |
-| `remote_first_culture` | +160 | "remote-first", "distributed team", "async-first" |
-| `four_day_week` | +120 | "4-day week", "4-Tage-Woche", "32 hours" |
-| `ai_llm_operations` | +65 | "ai operations", "llm ops", "ai trainer" |
-| `automation_specialist` | +55 | "automation specialist", "ai automation" |
-| `office_required` | -400 | "office required", "on-site required" |
-| `gig_platforms` | -900 | "fiverr", "upwork", "commission only" |
-| `pure_sales` | -400 | "cold calling", "door to door", "quota" |
-
-Full list: 40+ categories with positive and negative weights.
+Words match whole words, in upper or lower case. A `*` at the end matches any ending,
+so `automat*` finds "automation" and "automatisierung".
 
 ### Score Tiers
 
@@ -79,40 +67,20 @@ Uses Claude API (Haiku model) for context-aware scoring. Only runs on jobs that 
 
 After scoring, a separate filter removes obviously irrelevant jobs.
 
+All word lists are in the `filters` section of `config/settings.yaml`. Only the job title is checked.
+
 ### Layer 1: Hard Title Blocks
 
-Regex patterns that block jobs by title:
-
-| Block Type | Examples |
+| Switch | Hides when `false` |
 |-----------|---------|
-| Seniority | "Senior", "Lead", "Director", "Head of", "VP", "C-Level" |
-| Contract | "Freelance", "PhD", "Master Thesis" |
-| Too Junior | "Werkstudent", "Praktikum", "Internship", "Azubi" |
+| `allow_senior_roles` | "Senior", "Lead", "Director", "Head of" |
+| `allow_contract_roles` | "Freelance", "Befristet", "PhD", "Master Thesis" |
+| `allow_internships` | "Werkstudent", "Praktikum", "Internship", "Trainee" |
 
 **Exception:** "(Senior)" in parentheses = flexible posting, NOT blocked.
 
-### Layer 2: Profile Relevance Gate
+### Layer 2: Relevance
 
-Jobs must match at least one of 14 competency clusters:
-
-| Cluster | Example Patterns |
-|---------|-----------------|
-| AI/ML/Data | ai, llm, genai, machine learning, prompt |
-| Automation/RPA | automation, rpa, n8n, zapier, workflow |
-| Business Analysis | business analyst, process analyst, scrum master |
-| Data Analytics/BI | data analyst, analytics, reporting, power bi |
-| IT/Digital | digitalisierung, it koordinator, system analyst |
-| Operations | revops, sales ops, crm, hubspot |
-| Compliance/RegTech | compliance, kyc, aml, data governance |
-| Content/Docs | technical writer, documentation, ux writer |
-| Customer Success | customer success, client success, renewal manager |
-| FinTech/Web3 | fintech, blockchain, crypto, defi |
-| E-Commerce | e-commerce, shopify, online handel |
-
-### Always Irrelevant
-
-54 patterns for roles that are never relevant (accountant, driver, nurse, chef, lawyer, etc.).
-
-### Language Block
-
-Blocks jobs requiring languages you do not speak (configurable).
+1. A title containing one of your `job_titles` is always relevant
+2. Titles containing a `never_show` word are hidden
+3. Other titles need at least one of the `relevant_words`. An empty list allows all of them.

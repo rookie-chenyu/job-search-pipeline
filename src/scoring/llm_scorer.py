@@ -17,6 +17,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -24,6 +25,7 @@ from datetime import datetime
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+from src.config import load_config
 from src.db import connect
 
 DB_PATH = os.getenv("DB_PATH", "./data/jobs.db")
@@ -305,6 +307,8 @@ def fetch_description_via_api(api_key, url, title, company):
         return None, {}
 
 
+INTERNSHIP_RULE = re.compile(r"HARD BLOCKERS.*?(?=PENALTY SIGNALS)", re.DOTALL)
+
 TITLE_BLOCKLIST = [
     "werkstudent", "working student", "praktikum", "praktikant",
     "internship", "intern ", "azubi", "ausbildung", "quereinsteiger",
@@ -312,11 +316,12 @@ TITLE_BLOCKLIST = [
 ]
 
 
-def score_single_job(api_key, candidate_profile, title, company, location, description, url, source):
+def score_single_job(api_key, candidate_profile, title, company, location, description, url, source,
+                     allow_internships=False):
     """Score a single job using Haiku."""
     # Pre-filter: block student/intern positions without calling API
     title_lower = (title or "").lower()
-    for blocked in TITLE_BLOCKLIST:
+    for blocked in [] if allow_internships else TITLE_BLOCKLIST:
         if blocked in title_lower:
             return {
                 "day_to_day_fit": 0, "growth_potential": 0, "entry_barrier": 0,
@@ -341,7 +346,8 @@ DESCRIPTION:
 Score this job for the candidate described in the system prompt.
 """.strip()
 
-    system = f"{candidate_profile}\n\n---\n\n{SCORING_PROMPT}"
+    prompt = INTERNSHIP_RULE.sub("", SCORING_PROMPT) if allow_internships else SCORING_PROMPT
+    system = f"{candidate_profile}\n\n---\n\n{prompt}"
     result, usage = call_haiku(api_key, system, user_prompt)
 
     if result is None:
@@ -380,6 +386,7 @@ def main():
                         help="Only LLM-score jobs with keyword score >= this (saves tokens)")
     args = parser.parse_args()
 
+    allow_internships = load_config()["filters"]["allow_internships"]
     api_key = load_api_key()
     log.info("API key loaded")
 
@@ -465,6 +472,7 @@ def main():
             candidate_profile,
             row["title"], row["company"], row["location"],
             row["description"], row["url"], row["source"],
+            allow_internships=allow_internships,
         )
 
         total_input_tokens += usage.get("input_tokens", 0)

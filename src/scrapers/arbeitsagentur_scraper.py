@@ -20,6 +20,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from urllib.parse import quote, quote_plus
 
+from src.config import load_config
 from src.db import connect
 
 logging.basicConfig(
@@ -55,11 +56,11 @@ def api_get(url):
             return None
 
 
-def search_jobs(query, location="", page=1, size=25):
+def search_jobs(query, location="", radius=25, page=1, size=25):
     """Search jobs via the Arbeitsagentur API."""
     url = f"{API_ROOT}/v6/jobs?was={quote_plus(query)}&page={page}&size={size}&pav=false"
     if location:
-        url += f"&wo={quote_plus(location)}"
+        url += f"&wo={quote_plus(location)}&umkreis={radius}"
     return api_get(url)
 
 
@@ -118,18 +119,24 @@ def save_to_db(jobs, db_path, describe=None):
 def main():
     parser = argparse.ArgumentParser(description="Arbeitsagentur job scraper")
     parser.add_argument("--db", default=DB_PATH, help="Path to SQLite database")
-    parser.add_argument("--queries", nargs="+", default=["Data Analyst", "AI Specialist", "Business Analyst"],
-                        help="Search queries")
-    parser.add_argument("--location", default="", help="City or region, e.g. Berlin (default: all of Germany)")
-    parser.add_argument("--limit", type=int, default=25, help="Results per query")
+    parser.add_argument("--queries", nargs="+", default=None, help="Job titles (default: job_titles in settings)")
+    parser.add_argument("--location", default=None, help="One city or region (default: locations in settings)")
+    parser.add_argument("--config", default=None, help="Settings file (default: config/settings.yaml)")
+    parser.add_argument("--limit", type=int, default=None, help="Results per search")
     args = parser.parse_args()
+
+    settings = load_config(args.config)["search"]
+    queries = args.queries or settings["job_titles"]
+    locations = [args.location] if args.location is not None else settings.get("locations") or [""]
+    limit = args.limit or settings["results_per_search"]
+    searches = [(query, location) for location in locations for query in queries]
 
     all_jobs = []
     failed = 0
 
-    for query in args.queries:
-        log.info("Searching: %s", query)
-        result = search_jobs(query, location=args.location, size=args.limit)
+    for query, location in searches:
+        log.info("Searching: %s in %s", query, location or "all of Germany")
+        result = search_jobs(query, location=location, radius=settings["radius_km"], size=limit)
         if result is None:
             failed += 1
             continue
@@ -139,7 +146,7 @@ def main():
         log.info("  Found %d jobs for '%s'", len(found), query)
         time.sleep(1)
 
-    if failed == len(args.queries):
+    if failed == len(searches):
         log.error("Every search failed. See the errors above.")
         sys.exit(1)
 

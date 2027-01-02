@@ -19,8 +19,7 @@ cd "$PROJECT_DIR"
 # Step 1: StepStone scrape via browser
 echo "--- Step 1: StepStone Scrape ---" >> "$LOG"
 python3 -m src.scrapers.stepstone_scraper \
-  --sites stepstone \
-  --location Deutschland \
+  --source stepstone \
   --db "$DB" \
   >> "$LOG" 2>&1 || true
 

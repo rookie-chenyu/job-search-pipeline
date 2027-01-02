@@ -31,7 +31,8 @@ class FirstRunTest(unittest.TestCase):
 
     def run_step(self, module):
         # A legacy text encoding reproduces the default on Windows.
-        env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "utf-8"}
+        env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "utf-8",
+               "CONFIG_PATH": "config/example.yaml"}
         subprocess.run([sys.executable, "-m", module, "--db", self.db],
                        check=True, capture_output=True, env=env)
 
@@ -55,7 +56,7 @@ class FirstRunTest(unittest.TestCase):
         url = f"http://127.0.0.1:{server.server_port}/api/jobs?status=new&min_score=20"
         with build_opener(ProxyHandler({})).open(url) as resp:
             jobs = json.load(resp)["jobs"]
-        self.assertEqual([(j["title"], j["score"]) for j in jobs], [("Data Analyst", 80)])
+        self.assertEqual([(j["title"], j["score"]) for j in jobs], [("Data Analyst", 200)])
 
     def test_old_database_is_upgraded_and_keeps_its_jobs(self):
         os.makedirs(os.path.dirname(self.db))

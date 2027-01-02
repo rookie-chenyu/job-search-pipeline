@@ -6,6 +6,10 @@
 # Environment
 .env
 
+# Your private settings
+config/settings.yaml
+config/candidate_profile.md
+
 # Python
 __pycache__/
 *.pyc

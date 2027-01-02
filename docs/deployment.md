@@ -67,7 +67,7 @@ nano /opt/job-pipeline/.env
 ```bash
 cp config/example.yaml config/settings.yaml
 nano config/settings.yaml
-# Edit queries, locations, scoring weights for YOUR profile
+# Edit job titles, locations, filters and scoring for YOUR profile
 ```
 
 ### Create Candidate Profile
