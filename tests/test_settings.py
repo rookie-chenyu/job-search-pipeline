@@ -10,7 +10,7 @@ import yaml
 from src.config import TEMPLATE_PATH, find_word, load_config
 from src.scoring.apply_filter import check_hard_blocks, check_profile_relevance
 from src.scoring.llm_scorer import INTERNSHIP_RULE, SCORING_PROMPT
-from src.scoring.score_jobs import score_job
+from src.scoring.score_jobs import SHOW_FROM, score_job
 
 
 class SettingsTest(unittest.TestCase):
@@ -65,6 +65,12 @@ class SettingsTest(unittest.TestCase):
         filters = self.config["filters"]
         self.assertFalse(check_profile_relevance("Accountant", filters, [])[0])
         self.assertTrue(check_profile_relevance("Accountant", filters, ["Accountant"])[0])
+
+    def test_empty_rules_show_every_job(self):
+        self.config["scoring"] = {"rules": None}
+        self.save(yaml.safe_dump(self.config))
+        rules = load_config(self.path)["scoring"]["rules"]
+        self.assertEqual(score_job("Analyst", "", "", rules), SHOW_FROM)
 
     def test_score_includes_location(self):
         rules = {"city": {"points": 50, "words": ["munich"]}, "skill": {"points": 30, "words": ["sql"]}}

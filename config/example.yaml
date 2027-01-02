@@ -394,6 +394,7 @@ filters:
 # Each rule adds its points once if any of its words appears.
 # Jobs with 20 points or more are shown; 150 or more is a top match.
 # Add a rule by copying one and giving it a new name.
+# To show every job without ranking, leave the rules empty:  rules: {}
 scoring:
   rules:
 

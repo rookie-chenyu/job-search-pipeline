@@ -26,7 +26,12 @@ SHOW_FROM = 20  # Jobs below this score are not shown
 
 
 def score_job(title, location, description, rules):
-    """Add up the points of every rule with a word in the job's text."""
+    """Add up the points of every rule with a word in the job's text.
+
+    Without any rules there is no ranking, so every job gets the lowest visible score.
+    """
+    if not rules:
+        return SHOW_FROM
     text = f"{title or ''}\n{location or ''}\n{description or ''}"
     return sum(rule["points"] for rule in rules.values() if find_word(rule["words"], text))
 

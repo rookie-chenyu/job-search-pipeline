@@ -50,7 +50,8 @@ def _check(config, path):
         if not isinstance(config.get(section), dict):
             fail(f"the '{section}' section is missing. It may be a copy of the older layout.")
 
-    search, filters, rules = config["search"], config["filters"], config["scoring"].get("rules")
+    search, filters, rules = config["search"], config["filters"], config["scoring"].get("rules") or {}
+    config["scoring"]["rules"] = rules
     if not search.get("job_titles") or not is_words(search["job_titles"]):
         fail("'job_titles' needs at least one title, each on its own line in quotes.")
     if not is_words(search.get("locations") or []):
@@ -67,7 +68,7 @@ def _check(config, path):
             fail(f"'{name}' must be a list of words in quotes.")
 
     if not isinstance(rules, dict):
-        fail("'rules' is missing under 'scoring'.")
+        fail("'rules' under 'scoring' must be a list of named rules, or empty.")
     for name, rule in rules.items():
         if not isinstance(rule, dict) or type(rule.get("points")) is not int or not is_words(rule.get("words")):
             fail(f"scoring rule '{name}' needs 'points' (a whole number) and 'words' (a list in quotes).")
