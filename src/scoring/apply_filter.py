@@ -29,7 +29,10 @@ SENIORITY_EXCEPTION = re.compile(r'\((?:senior|lead|sr\.?)\)', re.IGNORECASE)
 
 def check_hard_blocks(title, filters):
     """Layer 1. Return (blocked: bool, reason: str)."""
-    if not filters["allow_senior_roles"] and not SENIORITY_EXCEPTION.search(title):
+    # A combined posting such as "Senior Scientist / Associate Director" is kept
+    # when it also offers one of the levels in keep_levels.
+    flexible = SENIORITY_EXCEPTION.search(title) or find_word(filters.get("keep_levels"), title)
+    if not filters["allow_senior_roles"] and not flexible:
         if find_word(filters.get("senior_words"), title):
             return True, "seniority"
     if not filters["allow_contract_roles"] and find_word(filters.get("contract_words"), title):

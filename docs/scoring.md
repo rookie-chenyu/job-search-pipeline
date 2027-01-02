@@ -77,7 +77,8 @@ All word lists are in the `filters` section of `config/settings.yaml`. Only the 
 | `allow_contract_roles` | "Freelance", "Befristet", "PhD", "Master Thesis" |
 | `allow_internships` | "Werkstudent", "Praktikum", "Internship", "Trainee" |
 
-**Exception:** "(Senior)" in parentheses = flexible posting, NOT blocked.
+**Exceptions:** "(Senior)" in parentheses = flexible posting, NOT blocked. Senior titles that also
+name one of your `keep_levels` are kept too.
 
 ### Layer 2: Relevance
 

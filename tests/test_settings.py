@@ -61,6 +61,15 @@ class SettingsTest(unittest.TestCase):
         self.assertNotIn("Werkstudent", INTERNSHIP_RULE.sub("", SCORING_PROMPT))
         self.assertIn("PENALTY SIGNALS", INTERNSHIP_RULE.sub("", SCORING_PROMPT))
 
+    def test_combined_title_is_kept_for_wanted_level(self):
+        filters = self.config["filters"]
+        title = "Analyst / Associate Director"
+        self.assertEqual(check_hard_blocks(title, filters), (True, "seniority"))
+        filters["keep_levels"] = ["analyst"]
+        self.assertEqual(check_hard_blocks(title, filters), (False, ""))
+        self.assertEqual(check_hard_blocks("Associate Director", filters), (True, "seniority"))
+        self.assertEqual(check_hard_blocks("Analyst Intern", filters), (True, "junior"))
+
     def test_searched_title_is_always_relevant(self):
         filters = self.config["filters"]
         self.assertFalse(check_profile_relevance("Accountant", filters, [])[0])

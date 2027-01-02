@@ -63,7 +63,8 @@ def _check(config, path):
     for name in ("allow_senior_roles", "allow_internships", "allow_contract_roles"):
         if not isinstance(filters.get(name), bool):
             fail(f"'{name}' must be true or false.")
-    for name in ("senior_words", "internship_words", "contract_words", "never_show", "relevant_words"):
+    for name in ("senior_words", "internship_words", "contract_words", "never_show", "relevant_words",
+                 "keep_levels"):
         if not is_words(filters.get(name) or []):
             fail(f"'{name}' must be a list of words in quotes.")
 

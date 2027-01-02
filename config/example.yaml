@@ -38,6 +38,10 @@ filters:
   allow_internships: false       # true = show internships, working student, trainee...
   allow_contract_roles: false    # true = show freelance, fixed-term, PhD and thesis jobs
 
+  # Keep a senior title if it also names one of these levels. With "analyst" here,
+  # "Analyst / Team Lead" is shown even though "Team Lead" alone is hidden.
+  keep_levels: []
+
   # Always hidden, unless the title contains one of your job_titles.
   never_show:
     - "steuerberater"
